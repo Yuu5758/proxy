@@ -31,7 +31,7 @@ Anda dapat mengunggah repositori ini ke akun GitHub Anda, lalu jalankan perintah
 Buka terminal Orange Pi Anda (sebagai root/sudo) dan jalankan command berikut:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/USERNAME_ANDA/NAMA_REPO/main/install.sh | sudo bash
+curl -sSL https://raw.githubusercontent.com/Yuu5758/proxy/main/install.sh | sudo bash
 ```
 
 > 💡 **Catatan**: Ganti `USERNAME_ANDA` dengan username GitHub Anda dan `NAMA_REPO` dengan nama repositori GitHub Anda.
@@ -44,8 +44,8 @@ Jika Anda ingin mendownload dan menjalankannya secara manual di perangkat Orange
 
 ```bash
 # Clone repositori
-git clone https://github.com/USERNAME_ANDA/NAMA_REPO.git
-cd NAMA_REPO
+git clone https://github.com/Yuu5758/proxy.git
+cd proxy
 
 # Berikan izin eksekusi pada script
 chmod +x install.sh
