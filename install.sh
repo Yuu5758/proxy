@@ -116,10 +116,22 @@ fi
 
 # 6. Save rules to persist on reboot
 echo -e "${BLUE}[i] Saving iptables rules for persistent boot...${NC}"
-export DEBIAN_FRONTEND=noninteractive
-echo iptables-persistent iptables-persistent/autosave_v4 boolean true | debconf-set-selections
-echo iptables-persistent iptables-persistent/autosave_v6 boolean true | debconf-set-selections
-apt-get install -y iptables-persistent >/dev/null 2>&1
+
+if ! dpkg -s iptables-persistent >/dev/null 2>&1; then
+    echo -e "${BLUE}[i] Installing required package (iptables-persistent)...${NC}"
+    export DEBIAN_FRONTEND=noninteractive
+    
+    # Pre-configure debconf to avoid prompts
+    if ! command -v debconf-set-selections >/dev/null 2>&1; then
+        echo -e "${BLUE}[i] Installing debconf-utils...${NC}"
+        apt-get install -y debconf-utils >/dev/null 2>&1
+    fi
+    echo iptables-persistent iptables-persistent/autosave_v4 boolean true | debconf-set-selections 2>/dev/null
+    echo iptables-persistent iptables-persistent/autosave_v6 boolean true | debconf-set-selections 2>/dev/null
+    
+    # Install package
+    apt-get install -y iptables-persistent
+fi
 
 if command -v netfilter-persistent >/dev/null 2>&1; then
     netfilter-persistent save >/dev/null
