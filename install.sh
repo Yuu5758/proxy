@@ -53,7 +53,33 @@ echo -e " -> Target DVR IP set to: ${GREEN}$DVR_IP${NC}"
 echo -e "\n${BOLD}2. Ports to be Forwarded (TCP & UDP):${NC}"
 echo -e "The script will forward: ${GREEN}${DEFAULT_PORTS[*]}${NC}"
 
-# 3. Enable Kernel IP Forwarding
+# 3. Tailscale Setup (Optional)
+echo -e "\n${BOLD}3. Tailscale Setup (Optional):${NC}"
+read -p "Do you want to install and log in to Tailscale? (y/N): " install_ts
+if [[ "$install_ts" =~ ^[Yy]$ ]]; then
+    if ! command -v tailscale >/dev/null 2>&1; then
+        echo -e "${BLUE}[i] Installing Tailscale...${NC}"
+        curl -fsSL https://tailscale.com/install.sh | sh
+    else
+        echo -e "${GREEN}[✔] Tailscale is already installed.${NC}"
+    fi
+
+    # Check if logged in
+    if tailscale status >/dev/null 2>&1; then
+        echo -e "${GREEN}[✔] Tailscale is already logged in and active.${NC}"
+    else
+        echo -e "${BLUE}[i] Logging in to Tailscale...${NC}"
+        read -p "Enter your Tailscale Auth Key (Press Enter to log in manually via browser URL): " TS_KEY
+        if [ -n "$TS_KEY" ]; then
+            tailscale up --authkey="$TS_KEY"
+        else
+            echo -e "${YELLOW}[i] Please open the link below to authenticate your device:${NC}"
+            tailscale up
+        fi
+    fi
+fi
+
+# 4. Enable Kernel IP Forwarding
 echo -e "\n${BLUE}[i] Enabling IP Forwarding in Linux kernel...${NC}"
 sysctl -w net.ipv4.ip_forward=1 >/dev/null
 
@@ -65,7 +91,7 @@ else
 fi
 echo -e "${GREEN}[✔] Kernel IP forwarding enabled and persisted.${NC}"
 
-# 4. Configure iptables rules
+# 5. Configure iptables rules
 echo -e "\n${BLUE}[i] Applying iptables NAT rules (TCP & UDP)...${NC}"
 
 # Ensure MASQUERADE rule is set
@@ -97,7 +123,7 @@ done
 
 echo -e "${GREEN}[✔] iptables rules configured successfully.${NC}"
 
-# 5. Open ports on UFW firewall if present
+# 6. Open ports on UFW firewall if present
 if command -v ufw >/dev/null 2>&1; then
     echo -e "${BLUE}[i] Configuring UFW firewall rules...${NC}"
     
@@ -114,7 +140,7 @@ if command -v ufw >/dev/null 2>&1; then
     echo -e "${GREEN}[✔] UFW firewall ports opened and forwarding allowed.${NC}"
 fi
 
-# 6. Save rules to persist on reboot
+# 7. Save rules to persist on reboot
 echo -e "${BLUE}[i] Saving iptables rules for persistent boot...${NC}"
 
 if ! dpkg -s iptables-persistent >/dev/null 2>&1; then
